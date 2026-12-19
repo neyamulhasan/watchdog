@@ -1,10 +1,11 @@
-import { Activity, LogOut, Radar, Settings, ShieldCheck } from "lucide-react";
+import { Activity, AlertTriangle, LogOut, Radar, Settings, ShieldCheck } from "lucide-react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 
 const NAV_ITEMS = [
   { to: "/", label: "Command Center", icon: Activity, end: true },
   { to: "/monitors", label: "Monitors", icon: Radar, end: false },
+  { to: "/incidents", label: "Incidents", icon: AlertTriangle, end: false },
   { to: "/settings", label: "Settings", icon: Settings, end: false },
 ];
 

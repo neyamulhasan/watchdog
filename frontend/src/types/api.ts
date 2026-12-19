@@ -112,3 +112,38 @@ export interface TriggerCheckResponse {
   check: MonitorCheck | null;
   task_id: string | null;
 }
+
+export type IncidentStatus = "open" | "acknowledged" | "resolved";
+export type IncidentSeverity = "minor" | "major" | "critical";
+
+export interface IncidentEvent {
+  id: string;
+  incident_id: string;
+  event_type: string;
+  actor_user_id: string | null;
+  message: string;
+  extra_metadata: Record<string, unknown> | null;
+  created_at: string;
+}
+
+export interface Incident {
+  id: string;
+  monitor_id: string;
+  monitor_name: string | null;
+  status: IncidentStatus;
+  severity: IncidentSeverity;
+  title: string;
+  failure_summary: string;
+  started_at: string;
+  acknowledged_at: string | null;
+  acknowledged_by: string | null;
+  resolved_at: string | null;
+  downtime_seconds: number | null;
+  is_simulated: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface IncidentDetail extends Incident {
+  events: IncidentEvent[];
+}
