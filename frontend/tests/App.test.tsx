@@ -10,6 +10,8 @@ import { IncidentDetailsPage } from "@/pages/IncidentDetailsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
 import { NetworkIntelPage } from "@/pages/NetworkIntelPage";
+import { PublicStatusPage } from "@/pages/PublicStatusPage";
+import { SimulationLabPage } from "@/pages/SimulationLabPage";
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
@@ -225,6 +227,32 @@ vi.mock("@/lib/api", async () => {
         ],
       }),
     },
+    statusPagesApi: {
+      ...actual.statusPagesApi,
+      getPublic: vi.fn().mockResolvedValue({
+        slug: "acme-status",
+        title: "Acme Platform Status",
+        description: "Live service availability",
+        overall_status: "operational",
+        maintenance_announcements: [
+          {
+            title: "Scheduled DB Upgrade",
+            message: "Zero-downtime rolling window",
+            status: "scheduled",
+          },
+        ],
+        services: [
+          {
+            name: "Public Gateway",
+            group_name: "Core Services",
+            status: "operational",
+            uptime_30d: 99.98,
+            recent_statuses: ["up"],
+          },
+        ],
+        recent_incidents: [],
+      }),
+    },
   };
 });
 
@@ -325,5 +353,34 @@ describe("AnalyticsPage & AlertsPage", () => {
     expect(await screen.findByText("Healthy network & TLS profile")).toBeInTheDocument();
     expect(await screen.findByText("93.184.216.34")).toBeInTheDocument();
     expect(screen.getByText("72d")).toBeInTheDocument();
+  });
+
+  it("renders Simulation Lab launcher and scenario switcher", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter>
+          <SimulationLabPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Simulation Lab")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /launch & probe/i })).toBeInTheDocument();
+  });
+
+  it("renders sanitized PublicStatusPage", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/status/acme-status"]}>
+          <Routes>
+            <Route path="/status/:slug" element={<PublicStatusPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Acme Platform Status")).toBeInTheDocument();
+    expect(await screen.findByText("Public Gateway")).toBeInTheDocument();
+    expect(screen.getByText("Scheduled DB Upgrade")).toBeInTheDocument();
   });
 });

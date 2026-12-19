@@ -17,6 +17,10 @@ import type {
   NotificationItem,
   OverviewAnalytics,
   PaginatedResponse,
+  PublicStatusPage,
+  SimulationScenario,
+  StatusPageItem,
+  StatusPageMonitorEntry,
   TokenResponse,
   TriggerCheckResponse,
   UserSummary,
@@ -259,4 +263,44 @@ export const networkIntelApi = {
     apiRequest<NetworkIntelligence>(`/network-intelligence/${monitorId}/inspect`, {
       method: "POST",
     }),
+};
+
+export const simulationApi = {
+  createMonitor: (input: { name: string; scenario: SimulationScenario }) =>
+    apiRequest<Monitor>("/simulation/monitors", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  switchScenario: (monitorId: string, scenario: SimulationScenario) =>
+    apiRequest<Monitor>(`/simulation/monitors/${monitorId}/scenario`, {
+      method: "POST",
+      body: JSON.stringify({ scenario, run_check_now: true }),
+    }),
+};
+
+export const statusPagesApi = {
+  list: () => apiRequest<StatusPageItem[]>("/status-pages"),
+  create: (input: {
+    slug: string;
+    title: string;
+    description?: string | null;
+    is_public: boolean;
+    monitors: StatusPageMonitorEntry[];
+    maintenance_announcements?: Array<{ title: string; message: string; status: "scheduled" }>;
+  }) =>
+    apiRequest<StatusPageItem>("/status-pages", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  update: (id: string, input: { is_public?: boolean }) =>
+    apiRequest<StatusPageItem>(`/status-pages/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  remove: (id: string) =>
+    apiRequest<void>(`/status-pages/${id}`, {
+      method: "DELETE",
+    }),
+  getPublic: (slug: string) =>
+    apiRequest<PublicStatusPage>(`/status-pages/public/${slug}`, {}, false),
 };

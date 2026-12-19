@@ -266,3 +266,61 @@ export interface NetworkIntelligence {
   timing: ConnectionTiming;
   findings: DiagnosticFinding[];
 }
+
+export type SimulationScenario =
+  "http_200" | "http_404" | "http_500" | "http_503" | "slow" | "timeout" | "outage" | "recovery";
+
+export interface MaintenanceAnnouncement {
+  title: string;
+  message: string;
+  status: "scheduled" | "in_progress" | "completed";
+  scheduled_start?: string | null;
+  scheduled_end?: string | null;
+}
+
+export interface StatusPageMonitorEntry {
+  monitor_id: string;
+  group_name: string;
+  display_name: string | null;
+  display_order: number;
+}
+
+export interface StatusPageItem {
+  id: string;
+  user_id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  is_public: boolean;
+  maintenance_announcements: MaintenanceAnnouncement[];
+  monitors: StatusPageMonitorEntry[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PublicServiceEntry {
+  name: string;
+  group_name: string;
+  status: string;
+  uptime_30d: number | null;
+  recent_statuses: string[];
+}
+
+export interface PublicIncidentEntry {
+  title: string;
+  status: string;
+  severity: string;
+  started_at: string;
+  resolved_at: string | null;
+  downtime_seconds: number | null;
+}
+
+export interface PublicStatusPage {
+  slug: string;
+  title: string;
+  description: string | null;
+  overall_status: string;
+  maintenance_announcements: MaintenanceAnnouncement[];
+  services: PublicServiceEntry[];
+  recent_incidents: PublicIncidentEntry[];
+}
