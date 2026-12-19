@@ -4,6 +4,7 @@ from app.models.api_key import APIKey
 from app.models.audit_log import AuditLog
 from app.models.base import Base
 from app.models.monitor import Monitor
+from app.models.monitor_check import MonitorCheck
 from app.models.user import User
 
-__all__ = ["APIKey", "AuditLog", "Base", "Monitor", "User"]
+__all__ = ["APIKey", "AuditLog", "Base", "Monitor", "MonitorCheck", "User"]

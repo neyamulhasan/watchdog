@@ -5,13 +5,19 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import require_scope
+from app.api.deps import get_redis, require_scope
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
+from app.core.exceptions import AppError
+from app.core.redis import RedisLike
 from app.models.user import User
+from app.repositories.monitor_repo import MonitorRepository
+from app.schemas.check import MonitorCheckResponse, TriggerCheckResponse
 from app.schemas.common import PaginatedResponse
 from app.schemas.monitor import MonitorCreate, MonitorResponse, MonitorUpdate
+from app.security.rate_limit import enforce_rate_limit
 from app.services.monitor_service import MonitorService
+from app.services.probe_service import ProbeService
 
 router = APIRouter(prefix="/monitors", tags=["monitors"])
 
@@ -103,3 +109,31 @@ async def resume_monitor(
     settings: Settings = Depends(get_settings),
 ) -> MonitorResponse:
     return await MonitorService(session, settings).resume_monitor(current_user, monitor_id)
+
+
+@router.post("/{monitor_id}/trigger", response_model=TriggerCheckResponse)
+async def trigger_monitor_check(
+    monitor_id: UUID,
+    current_user: User = Depends(require_scope("monitors:write")),
+    session: AsyncSession = Depends(get_db),
+    redis: RedisLike = Depends(get_redis),
+    settings: Settings = Depends(get_settings),
+) -> TriggerCheckResponse:
+    await enforce_rate_limit(
+        redis,
+        bucket_key=f"rl:trigger:{current_user.id}",
+        limit=10,
+        window_seconds=60,
+    )
+    monitor = await MonitorRepository(session).get_for_user(monitor_id, current_user.id)
+    if monitor is None:
+        raise AppError(
+            code="RESOURCE_NOT_FOUND",
+            message="Monitor not found.",
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
+    check = await ProbeService(session, settings).execute_probe(monitor, worker_id="api-on-demand")
+    return TriggerCheckResponse(
+        mode="immediate",
+        check=MonitorCheckResponse.model_validate(check),
+    )
