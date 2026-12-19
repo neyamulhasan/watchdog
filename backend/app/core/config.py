@@ -44,6 +44,13 @@ class Settings(BaseSettings):
     monitor_default_timeout_ms: int = Field(default=10000, ge=1000, le=30000)
     monitor_max_response_bytes: int = Field(default=1048576, ge=1024, le=10485760)
 
+    smtp_host: str = Field(default="")
+    smtp_port: int = Field(default=587, ge=1, le=65535)
+    smtp_user: str = Field(default="")
+    smtp_password: str = Field(default="")
+    smtp_from_email: str = Field(default="alerts@watchdog.local")
+    smtp_use_tls: bool = Field(default=False)
+
     @property
     def cors_origins_list(self) -> list[str]:
         """Parse comma-separated CORS origins."""
