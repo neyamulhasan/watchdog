@@ -3,9 +3,11 @@ import {
   AlertTriangle,
   BarChart3,
   Bell,
+  FlaskConical,
   Globe,
   LogOut,
   Radar,
+  Radio,
   Settings,
   ShieldCheck,
 } from "lucide-react";
@@ -19,6 +21,8 @@ const NAV_ITEMS = [
   { to: "/analytics", label: "Analytics", icon: BarChart3, end: false },
   { to: "/network-intelligence", label: "Network Intel", icon: Globe, end: false },
   { to: "/alerts", label: "Alert Center", icon: Bell, end: false },
+  { to: "/status-pages", label: "Status Pages", icon: Radio, end: false },
+  { to: "/simulation", label: "Simulation Lab", icon: FlaskConical, end: false },
   { to: "/settings", label: "Settings", icon: Settings, end: false },
 ];
 

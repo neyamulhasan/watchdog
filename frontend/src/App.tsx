@@ -11,7 +11,10 @@ import { LoginPage } from "@/pages/LoginPage";
 import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
 import { MonitorsPage } from "@/pages/MonitorsPage";
 import { NetworkIntelPage } from "@/pages/NetworkIntelPage";
+import { PublicStatusPage } from "@/pages/PublicStatusPage";
 import { SettingsPage } from "@/pages/SettingsPage";
+import { SimulationLabPage } from "@/pages/SimulationLabPage";
+import { StatusPagesManagePage } from "@/pages/StatusPagesManagePage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,6 +39,7 @@ function AppRoutes() {
   if (!user) {
     return (
       <Routes>
+        <Route path="/status/:slug" element={<PublicStatusPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
@@ -44,6 +48,7 @@ function AppRoutes() {
 
   return (
     <Routes>
+      <Route path="/status/:slug" element={<PublicStatusPage />} />
       <Route element={<Layout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/monitors" element={<MonitorsPage />} />
@@ -53,6 +58,8 @@ function AppRoutes() {
         <Route path="/analytics" element={<AnalyticsPage />} />
         <Route path="/network-intelligence" element={<NetworkIntelPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
+        <Route path="/status-pages" element={<StatusPagesManagePage />} />
+        <Route path="/simulation" element={<SimulationLabPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

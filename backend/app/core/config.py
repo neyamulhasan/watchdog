@@ -40,6 +40,7 @@ class Settings(BaseSettings):
 
     demo_mode: bool = Field(default=True)
     demo_max_monitors_per_session: int = Field(default=5, ge=1, le=50)
+    simulation_lab_enabled: bool = Field(default=True)
 
     monitor_default_timeout_ms: int = Field(default=10000, ge=1000, le=30000)
     monitor_max_response_bytes: int = Field(default=1048576, ge=1024, le=10485760)

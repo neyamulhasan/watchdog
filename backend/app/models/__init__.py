@@ -9,6 +9,7 @@ from app.models.incident_event import IncidentEvent
 from app.models.monitor import Monitor
 from app.models.monitor_check import MonitorCheck
 from app.models.notification import Notification
+from app.models.status_page import StatusPage, StatusPageMonitor
 from app.models.user import User
 
 __all__ = [
@@ -21,5 +22,7 @@ __all__ = [
     "Monitor",
     "MonitorCheck",
     "Notification",
+    "StatusPage",
+    "StatusPageMonitor",
     "User",
 ]
