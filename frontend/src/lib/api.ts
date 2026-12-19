@@ -2,12 +2,19 @@ import type {
   APIErrorPayload,
   APIKeyCreated,
   APIKeyItem,
+  AlertChannel,
+  AlertRule,
+  AlertRuleType,
+  AnalyticsWindow,
   Incident,
   IncidentDetail,
   IncidentEvent,
   Monitor,
+  MonitorAnalytics,
   MonitorCheck,
   MonitorCreateInput,
+  NotificationItem,
+  OverviewAnalytics,
   PaginatedResponse,
   TokenResponse,
   TriggerCheckResponse,
@@ -203,5 +210,44 @@ export const incidentsApi = {
     apiRequest<IncidentDetail>(`/incidents/${id}/resolve`, {
       method: "POST",
       body: note ? JSON.stringify({ note }) : undefined,
+    }),
+};
+
+export const analyticsApi = {
+  overview: (includeSimulated = false) =>
+    apiRequest<OverviewAnalytics>(`/analytics/overview?include_simulated=${includeSimulated}`),
+  monitor: (monitorId: string, window: AnalyticsWindow, includeSimulated = false) =>
+    apiRequest<MonitorAnalytics>(
+      `/analytics/monitors/${monitorId}?window=${window}&include_simulated=${includeSimulated}`,
+    ),
+};
+
+export const alertsApi = {
+  listRules: () => apiRequest<AlertRule[]>("/alerts/rules"),
+  createRule: (input: {
+    monitor_id: string | null;
+    rule_type: AlertRuleType;
+    channel: AlertChannel;
+    target_config?: Record<string, unknown>;
+    threshold_value?: number | null;
+    cooldown_minutes?: number;
+  }) =>
+    apiRequest<AlertRule>("/alerts/rules", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  updateRule: (id: string, input: { is_enabled?: boolean }) =>
+    apiRequest<AlertRule>(`/alerts/rules/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  deleteRule: (id: string) =>
+    apiRequest<void>(`/alerts/rules/${id}`, {
+      method: "DELETE",
+    }),
+  listNotifications: () => apiRequest<PaginatedResponse<NotificationItem>>("/alerts/notifications"),
+  acknowledgeNotification: (id: string) =>
+    apiRequest<NotificationItem>(`/alerts/notifications/${id}/acknowledge`, {
+      method: "POST",
     }),
 };

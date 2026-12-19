@@ -1,7 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { StatusBadge } from "@/components/StatusBadge";
-import { incidentsApi, monitorsApi } from "@/lib/api";
+import { analyticsApi, incidentsApi, monitorsApi } from "@/lib/api";
 
 export function DashboardPage() {
   const { data, isLoading, error } = useQuery({
@@ -11,6 +20,10 @@ export function DashboardPage() {
   const { data: incidentsData } = useQuery({
     queryKey: ["incidents", "recent"],
     queryFn: () => incidentsApi.list({ limit: 5 }),
+  });
+  const { data: overview } = useQuery({
+    queryKey: ["analytics", "overview"],
+    queryFn: () => analyticsApi.overview(true),
   });
 
   const monitors = data?.items ?? [];
@@ -36,23 +49,71 @@ export function DashboardPage() {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
         {[
           { label: "Total Monitors", value: monitors.length, accent: "text-zinc-100" },
           { label: "Operational", value: operational, accent: "text-emerald-400" },
           { label: "Degraded", value: degraded, accent: "text-amber-400" },
           { label: "Down", value: down, accent: "text-red-400" },
+          {
+            label: "24h Availability",
+            value:
+              overview?.overall_availability_24h != null
+                ? `${overview.overall_availability_24h.toFixed(1)}%`
+                : "—",
+            accent: "text-teal-300",
+          },
+          {
+            label: "Avg Latency",
+            value:
+              overview?.avg_response_time_ms != null
+                ? `${overview.avg_response_time_ms.toFixed(0)} ms`
+                : "—",
+            accent: "text-zinc-100",
+          },
         ].map((card) => (
           <div key={card.label} className="rounded-lg border border-[#1e242d] bg-[#12161c] p-5">
             <p className="text-xs font-medium uppercase tracking-wider text-zinc-400">
               {card.label}
             </p>
-            <p className={`mt-2 text-3xl font-semibold ${card.accent}`}>
+            <p className={`mt-2 text-2xl font-semibold ${card.accent}`}>
               {isLoading ? "—" : card.value}
             </p>
           </div>
         ))}
       </div>
+
+      {overview && overview.response_trend.length > 0 && (
+        <section className="rounded-lg border border-[#1e242d] bg-[#12161c] p-5">
+          <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-300">
+            24h Response Time Trend
+          </h2>
+          <div className="h-52 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={overview.response_trend}>
+                <CartesianGrid stroke="#1e242d" strokeDasharray="3 3" />
+                <XAxis dataKey="bucket" stroke="#71717a" fontSize={11} />
+                <YAxis stroke="#71717a" fontSize={11} unit="ms" />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#12161c",
+                    borderColor: "#1e242d",
+                    color: "#f4f4f5",
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="avg_latency_ms"
+                  name="Avg Response (ms)"
+                  stroke="#14b8a6"
+                  fill="#14b8a6"
+                  fillOpacity={0.15}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+      )}
 
       <section className="rounded-lg border border-[#1e242d] bg-[#12161c] p-5">
         <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-zinc-300">

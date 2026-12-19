@@ -147,3 +147,87 @@ export interface Incident {
 export interface IncidentDetail extends Incident {
   events: IncidentEvent[];
 }
+
+export type AnalyticsWindow = "24h" | "7d" | "30d" | "90d";
+
+export interface OverviewTrendPoint {
+  bucket: string;
+  avg_latency_ms: number | null;
+  uptime_pct: number | null;
+  checks: number;
+}
+
+export interface OverviewAnalytics {
+  total_monitors: number;
+  operational: number;
+  degraded: number;
+  down: number;
+  paused: number;
+  unknown: number;
+  open_incidents: number;
+  overall_availability_24h: number | null;
+  avg_response_time_ms: number | null;
+  response_trend: OverviewTrendPoint[];
+}
+
+export interface MonitorTrendPoint {
+  bucket: string;
+  avg_latency_ms: number | null;
+  p95_latency_ms: number | null;
+  uptime_pct: number | null;
+  checks: number;
+}
+
+export interface MonitorAnalytics {
+  monitor_id: string;
+  monitor_name: string;
+  window: AnalyticsWindow;
+  uptime_24h: number | null;
+  uptime_7d: number | null;
+  uptime_30d: number | null;
+  uptime_90d: number | null;
+  avg_latency_ms: number | null;
+  p50_latency_ms: number | null;
+  p95_latency_ms: number | null;
+  p99_latency_ms: number | null;
+  incident_frequency: number;
+  mttd_seconds: number | null;
+  mttr_seconds: number | null;
+  total_downtime_seconds: number;
+  series: MonitorTrendPoint[];
+}
+
+export type AlertRuleType =
+  "monitor_down" | "monitor_recovered" | "latency_threshold" | "tls_expiring";
+export type AlertChannel = "in_app" | "email";
+
+export interface AlertRule {
+  id: string;
+  user_id: string;
+  monitor_id: string | null;
+  rule_type: AlertRuleType;
+  channel: AlertChannel;
+  target_config: Record<string, unknown>;
+  threshold_value: number | null;
+  cooldown_minutes: number;
+  is_enabled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NotificationItem {
+  id: string;
+  user_id: string;
+  alert_rule_id: string | null;
+  monitor_id: string | null;
+  incident_id: string | null;
+  channel: string;
+  event_type: string;
+  title: string;
+  message: string;
+  delivery_status: string;
+  error_detail: string | null;
+  sent_at: string | null;
+  acknowledged_at: string | null;
+  created_at: string;
+}

@@ -4,6 +4,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AuthProvider } from "@/lib/auth";
+import { AlertsPage } from "@/pages/AlertsPage";
+import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { IncidentDetailsPage } from "@/pages/IncidentDetailsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
@@ -18,6 +20,40 @@ vi.mock("@/lib/api", async () => {
     },
     monitorsApi: {
       ...actual.monitorsApi,
+      list: vi.fn().mockResolvedValue({
+        items: [
+          {
+            id: "mon-1",
+            user_id: "usr-1",
+            name: "API Gateway",
+            url: "https://api.example.com/health",
+            http_method: "GET",
+            interval_seconds: 60,
+            timeout_ms: 10000,
+            expected_status_codes: [200],
+            headers: {},
+            follow_redirects: true,
+            max_redirects: 5,
+            verify_tls: true,
+            failure_threshold: 3,
+            recovery_threshold: 2,
+            degraded_latency_ms: null,
+            is_active: true,
+            is_simulated: false,
+            simulation_scenario: null,
+            current_status: "operational",
+            consecutive_failures: 0,
+            consecutive_successes: 1,
+            next_check_at: "2026-12-19T10:00:00Z",
+            last_checked_at: "2026-12-19T09:59:00Z",
+            created_at: "2026-12-19T09:00:00Z",
+            updated_at: "2026-12-19T09:59:00Z",
+          },
+        ],
+        next_cursor: null,
+        has_more: false,
+        total: 1,
+      }),
       get: vi.fn().mockResolvedValue({
         id: "mon-1",
         user_id: "usr-1",
@@ -107,6 +143,54 @@ vi.mock("@/lib/api", async () => {
         ],
       }),
     },
+    analyticsApi: {
+      ...actual.analyticsApi,
+      monitor: vi.fn().mockResolvedValue({
+        monitor_id: "mon-1",
+        monitor_name: "API Gateway",
+        window: "24h",
+        uptime_24h: 99.5,
+        uptime_7d: 99.8,
+        uptime_30d: 99.9,
+        uptime_90d: 99.9,
+        avg_latency_ms: 45.2,
+        p50_latency_ms: 40.0,
+        p95_latency_ms: 88.0,
+        p99_latency_ms: 120.0,
+        incident_frequency: 1,
+        mttd_seconds: 12.0,
+        mttr_seconds: 45.0,
+        total_downtime_seconds: 45,
+        series: [],
+      }),
+    },
+    alertsApi: {
+      ...actual.alertsApi,
+      listRules: vi.fn().mockResolvedValue([]),
+      listNotifications: vi.fn().mockResolvedValue({
+        items: [
+          {
+            id: "notif-1",
+            user_id: "usr-1",
+            alert_rule_id: "rule-1",
+            monitor_id: "mon-1",
+            incident_id: "inc-1",
+            channel: "in_app",
+            event_type: "monitor_down",
+            title: "API Gateway is DOWN",
+            message: "HTTP 503 received",
+            delivery_status: "sent",
+            error_detail: null,
+            sent_at: "2026-12-19T09:55:00Z",
+            acknowledged_at: null,
+            created_at: "2026-12-19T09:55:00Z",
+          },
+        ],
+        next_cursor: null,
+        has_more: false,
+        total: 1,
+      }),
+    },
   };
 });
 
@@ -171,5 +255,29 @@ describe("IncidentDetailsPage", () => {
       await screen.findByText("Failure confirmed after 3 consecutive failed checks"),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /acknowledge/i })).toBeInTheDocument();
+  });
+});
+
+describe("AnalyticsPage & AlertsPage", () => {
+  it("renders uptime/latency metrics on AnalyticsPage", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <AnalyticsPage />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("99.50%")).toBeInTheDocument();
+    expect(await screen.findByText("88.0 ms")).toBeInTheDocument();
+  });
+
+  it("renders alert rules form and notifications on AlertsPage", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <AlertsPage />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("API Gateway is DOWN")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /add rule/i })).toBeInTheDocument();
   });
 });
