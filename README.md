@@ -14,7 +14,7 @@
   <img src="https://img.shields.io/badge/FastAPI-0.168-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19" />
   <img src="https://img.shields.io/badge/PostgreSQL-18-336791?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 18" />
-  <img src="https://img.shields.io/badge/License-Pending%20Selection-64748b?style=flat-square" alt="License Pending Selection" />
+  <img src="https://img.shields.io/badge/License-MIT-334155?style=flat-square" alt="License: MIT" />
 </p>
 
 ---
@@ -170,4 +170,4 @@ WatchDog stays **Docker-portable** while supporting a **$0/month public portfoli
 
 ## License
 
-**Status:** Pending owner selection (MIT vs. Apache-2.0).
+Licensed under the [MIT License](./LICENSE).
