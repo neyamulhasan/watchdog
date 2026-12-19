@@ -1,0 +1,58 @@
+"""Application configuration loaded from environment variables."""
+
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Typed runtime settings for the WatchDog API and worker processes."""
+
+    model_config = SettingsConfigDict(
+        env_file=(".env", "../.env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    watchdog_env: str = Field(default="development")
+    watchdog_app_name: str = Field(default="WatchDog")
+    watchdog_api_prefix: str = Field(default="/api/v1")
+    watchdog_log_level: str = Field(default="INFO")
+    watchdog_cors_origins: str = Field(default="http://localhost:5173")
+
+    database_url: str = Field(
+        default="postgresql+psycopg://watchdog:change_me_in_local_env@localhost:5432/watchdog"
+    )
+    db_pool_size: int = Field(default=10, ge=1, le=100)
+    db_max_overflow: int = Field(default=20, ge=0, le=100)
+
+    redis_url: str = Field(default="redis://localhost:6379/0")
+    celery_broker_url: str = Field(default="redis://localhost:6379/0")
+
+    jwt_secret_key: str = Field(default="dev-only-insecure-secret-change-in-production-32bytes")
+    jwt_algorithm: str = Field(default="HS256")
+    access_token_expire_minutes: int = Field(default=15, ge=1, le=1440)
+    refresh_token_expire_days: int = Field(default=7, ge=1, le=90)
+    credentials_encryption_key: str = Field(default="")
+    cookie_secure: bool = Field(default=False)
+    cookie_samesite: str = Field(default="lax")
+
+    demo_mode: bool = Field(default=True)
+    demo_max_monitors_per_session: int = Field(default=5, ge=1, le=50)
+
+    monitor_default_timeout_ms: int = Field(default=10000, ge=1000, le=30000)
+    monitor_max_response_bytes: int = Field(default=1048576, ge=1024, le=10485760)
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        """Parse comma-separated CORS origins."""
+        return [
+            origin.strip() for origin in self.watchdog_cors_origins.split(",") if origin.strip()
+        ]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return cached application settings instance."""
+    return Settings()
