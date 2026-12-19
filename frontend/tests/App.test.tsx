@@ -1,8 +1,11 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AuthProvider } from "@/lib/auth";
 import { LoginPage } from "@/pages/LoginPage";
+import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
@@ -11,6 +14,66 @@ vi.mock("@/lib/api", async () => {
     authApi: {
       ...actual.authApi,
       me: vi.fn().mockRejectedValue(new Error("Unauthorized")),
+    },
+    monitorsApi: {
+      ...actual.monitorsApi,
+      get: vi.fn().mockResolvedValue({
+        id: "mon-1",
+        user_id: "usr-1",
+        name: "API Gateway",
+        url: "https://api.example.com/health",
+        http_method: "GET",
+        interval_seconds: 60,
+        timeout_ms: 10000,
+        expected_status_codes: [200],
+        headers: {},
+        follow_redirects: true,
+        max_redirects: 5,
+        verify_tls: true,
+        failure_threshold: 3,
+        recovery_threshold: 2,
+        degraded_latency_ms: null,
+        is_active: true,
+        is_simulated: false,
+        simulation_scenario: null,
+        current_status: "operational",
+        consecutive_failures: 0,
+        consecutive_successes: 1,
+        next_check_at: "2026-12-19T10:00:00Z",
+        last_checked_at: "2026-12-19T09:59:00Z",
+        created_at: "2026-12-19T09:00:00Z",
+        updated_at: "2026-12-19T09:59:00Z",
+      }),
+      checks: vi.fn().mockResolvedValue({
+        items: [
+          {
+            id: 1,
+            monitor_id: "mon-1",
+            checked_at: "2026-12-19T09:59:00Z",
+            scheduled_at: "2026-12-19T09:59:00Z",
+            status: "up",
+            http_status_code: 200,
+            dns_time_ms: 4.1,
+            connect_time_ms: 11.2,
+            tls_time_ms: 15.8,
+            ttfb_ms: 33.4,
+            total_time_ms: 42.0,
+            response_size_bytes: 512,
+            resolved_ip: "93.184.216.34",
+            redirect_count: 0,
+            tls_valid: true,
+            tls_expires_at: null,
+            tls_issuer: "CN=Example CA",
+            error_category: null,
+            error_message: null,
+            is_simulated: false,
+            worker_id: "celery-1",
+          },
+        ],
+        next_cursor: null,
+        has_more: false,
+        total: 1,
+      }),
     },
   };
 });
@@ -37,5 +100,24 @@ describe("LoginPage", () => {
     );
     expect(screen.getByRole("button", { name: /explore live demo/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /sign in/i })).toBeInTheDocument();
+  });
+});
+
+describe("MonitorDetailsPage", () => {
+  it("renders timing breakdown and recent check history", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/monitors/mon-1"]}>
+          <Routes>
+            <Route path="/monitors/:monitorId" element={<MonitorDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("API Gateway")).toBeInTheDocument();
+    expect(await screen.findByText("15.8 ms")).toBeInTheDocument();
+    expect((await screen.findAllByText("42 ms")).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByRole("button", { name: /run check now/i })).toBeInTheDocument();
   });
 });

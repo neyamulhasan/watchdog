@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pause, Play, Plus, Search, Trash2 } from "lucide-react";
+import { Pause, Play, Plus, Search, Trash2, Zap } from "lucide-react";
+import { Link } from "react-router-dom";
 import { MonitorModal } from "@/components/MonitorModal";
 import { StatusBadge } from "@/components/StatusBadge";
 import { ApiError, monitorsApi } from "@/lib/api";
@@ -47,6 +48,11 @@ export function MonitorsPage() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => monitorsApi.remove(id),
+    onSuccess: invalidate,
+  });
+
+  const triggerMutation = useMutation({
+    mutationFn: (id: string) => monitorsApi.trigger(id),
     onSuccess: invalidate,
   });
 
@@ -115,7 +121,9 @@ export function MonitorsPage() {
               <tr key={m.id} className="hover:bg-[#171c23]">
                 <td className="px-4 py-3 font-medium text-zinc-100">
                   <div className="flex items-center gap-2">
-                    <span>{m.name}</span>
+                    <Link to={`/monitors/${m.id}`} className="hover:text-teal-300 hover:underline">
+                      {m.name}
+                    </Link>
                     {m.is_simulated && (
                       <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] text-sky-300">
                         SIMULATED
@@ -132,6 +140,16 @@ export function MonitorsPage() {
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="inline-flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => triggerMutation.mutate(m.id)}
+                      disabled={triggerMutation.isPending}
+                      aria-label="Run check now"
+                      title="Run check now"
+                      className="rounded border border-teal-500/30 p-1.5 text-teal-400 hover:bg-teal-500/10 disabled:opacity-50"
+                    >
+                      <Zap className="h-3.5 w-3.5" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => {

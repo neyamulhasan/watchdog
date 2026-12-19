@@ -62,7 +62,7 @@ export function Layout() {
         <header className="flex items-center justify-between border-b border-[#1e242d] bg-[#0f1318] px-6 py-3">
           <div className="flex items-center gap-2 text-xs text-zinc-400">
             <ShieldCheck className="h-4 w-4 text-teal-400" />
-            <span>M1 Core Platform</span>
+            <span>WatchDog Console</span>
           </div>
           <div className="flex items-center gap-4 md:hidden">
             {NAV_ITEMS.map(({ to, label }) => (

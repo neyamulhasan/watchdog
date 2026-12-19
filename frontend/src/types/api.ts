@@ -82,3 +82,33 @@ export interface APIErrorPayload {
   message: string;
   details?: Array<{ field: string; reason: string }>;
 }
+
+export interface MonitorCheck {
+  id: number;
+  monitor_id: string;
+  checked_at: string;
+  scheduled_at: string;
+  status: "up" | "degraded" | "down";
+  http_status_code: number | null;
+  dns_time_ms: number | null;
+  connect_time_ms: number | null;
+  tls_time_ms: number | null;
+  ttfb_ms: number | null;
+  total_time_ms: number;
+  response_size_bytes: number | null;
+  resolved_ip: string | null;
+  redirect_count: number;
+  tls_valid: boolean | null;
+  tls_expires_at: string | null;
+  tls_issuer: string | null;
+  error_category: string | null;
+  error_message: string | null;
+  is_simulated: boolean;
+  worker_id: string | null;
+}
+
+export interface TriggerCheckResponse {
+  mode: string;
+  check: MonitorCheck | null;
+  task_id: string | null;
+}

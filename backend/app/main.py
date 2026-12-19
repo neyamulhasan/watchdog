@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.v1 import auth, health, monitors, users
+from app.api.v1 import auth, checks, health, monitors, users
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 
@@ -36,6 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router, prefix=cfg.watchdog_api_prefix)
     app.include_router(users.router, prefix=cfg.watchdog_api_prefix)
     app.include_router(monitors.router, prefix=cfg.watchdog_api_prefix)
+    app.include_router(checks.router, prefix=cfg.watchdog_api_prefix)
 
     return app
 
