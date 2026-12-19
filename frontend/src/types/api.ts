@@ -231,3 +231,38 @@ export interface NotificationItem {
   acknowledged_at: string | null;
   created_at: string;
 }
+
+export type DiagnosticSeverity = "info" | "warning" | "critical";
+
+export interface DiagnosticFinding {
+  code: string;
+  severity: DiagnosticSeverity;
+  title: string;
+  detail: string;
+}
+
+export interface ConnectionTiming {
+  dns_time_ms: number | null;
+  connect_time_ms: number | null;
+  tls_time_ms: number | null;
+  ttfb_ms: number | null;
+  total_time_ms: number | null;
+}
+
+export interface NetworkIntelligence {
+  monitor_id: string;
+  monitor_name: string;
+  url: string;
+  checked_at: string | null;
+  http_status_code: number | null;
+  resolved_ip: string | null;
+  dns_records: Record<string, string[]> | null;
+  tls_valid: boolean | null;
+  tls_issuer: string | null;
+  tls_expires_at: string | null;
+  tls_days_remaining: number | null;
+  redirect_count: number;
+  redirect_chain: Array<{ url: string; status_code: number; duration_ms: number }>;
+  timing: ConnectionTiming;
+  findings: DiagnosticFinding[];
+}
