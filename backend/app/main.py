@@ -1,6 +1,9 @@
-"""FastAPI application factory and router registration."""
+"""FastAPI application factory, security middleware, and router registration."""
 
-from fastapi import FastAPI
+import uuid
+from collections.abc import Awaitable, Callable
+
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1 import (
@@ -18,20 +21,35 @@ from app.api.v1 import (
 )
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
+from app.core.logging import configure_logging
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Build and configure the WatchDog FastAPI application."""
     cfg = settings or get_settings()
+    cfg.validate_production_secrets()
+    configure_logging(cfg.watchdog_log_level)
     show_docs = cfg.watchdog_env != "production" or cfg.demo_mode
 
     app = FastAPI(
         title=cfg.watchdog_app_name,
-        version="0.2.0-alpha",
+        version="1.0.0",
         openapi_url=f"{cfg.watchdog_api_prefix}/openapi.json",
         docs_url=f"{cfg.watchdog_api_prefix}/docs" if show_docs else None,
         redoc_url=f"{cfg.watchdog_api_prefix}/redoc" if show_docs else None,
     )
+
+    @app.middleware("http")
+    async def security_headers_and_request_id(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = req_id
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        return response
 
     app.add_middleware(
         CORSMiddleware,

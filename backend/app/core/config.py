@@ -59,6 +59,19 @@ class Settings(BaseSettings):
             origin.strip() for origin in self.watchdog_cors_origins.split(",") if origin.strip()
         ]
 
+    def validate_production_secrets(self) -> None:
+        """Fail fast if insecure default secrets are left enabled in production."""
+        if self.watchdog_env != "production":
+            return
+        if (
+            len(self.jwt_secret_key) < 32
+            or "insecure" in self.jwt_secret_key
+            or "replace" in self.jwt_secret_key
+        ):
+            raise ValueError("JWT_SECRET_KEY must be a secure >=32-char secret in production.")
+        if not self.credentials_encryption_key or "replace" in self.credentials_encryption_key:
+            raise ValueError("CREDENTIALS_ENCRYPTION_KEY must be configured in production.")
+
 
 @lru_cache
 def get_settings() -> Settings:
