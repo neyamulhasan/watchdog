@@ -12,6 +12,8 @@ from app.api.v1 import (
     incidents,
     monitors,
     network_intel,
+    simulation,
+    status_pages,
     users,
 )
 from app.core.config import Settings, get_settings
@@ -51,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(analytics.router, prefix=cfg.watchdog_api_prefix)
     app.include_router(alerts.router, prefix=cfg.watchdog_api_prefix)
     app.include_router(network_intel.router, prefix=cfg.watchdog_api_prefix)
+    app.include_router(status_pages.router, prefix=cfg.watchdog_api_prefix)
+    app.include_router(simulation.router, prefix=cfg.watchdog_api_prefix)
 
     return app
 
