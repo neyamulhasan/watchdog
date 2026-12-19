@@ -9,7 +9,6 @@ on:
 jobs:
   backend:
     runs-on: ubuntu-latest
-    if: hashFiles('backend/pyproject.toml') != ''
     services:
       postgres:
         image: postgres:18-alpine
@@ -20,7 +19,7 @@ jobs:
         ports:
           - "5432:5432"
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U watchdog -d watchdog_test"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -50,7 +49,6 @@ jobs:
           ruff format --check backend
           mypy backend/app
       - name: Validate migrations
-        if: hashFiles('backend/alembic.ini') != ''
         env:
           DATABASE_URL: postgresql+psycopg://watchdog:watchdog_test_password@localhost:5432/watchdog_test
         run: cd backend && alembic upgrade head
@@ -64,7 +62,6 @@ jobs:
 
   frontend:
     runs-on: ubuntu-latest
-    if: hashFiles('frontend/package.json') != ''
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
