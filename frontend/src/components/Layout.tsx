@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BarChart3,
   Bell,
+  Globe,
   LogOut,
   Radar,
   Settings,
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { to: "/monitors", label: "Monitors", icon: Radar, end: false },
   { to: "/incidents", label: "Incidents", icon: AlertTriangle, end: false },
   { to: "/analytics", label: "Analytics", icon: BarChart3, end: false },
+  { to: "/network-intelligence", label: "Network Intel", icon: Globe, end: false },
   { to: "/alerts", label: "Alert Center", icon: Bell, end: false },
   { to: "/settings", label: "Settings", icon: Settings, end: false },
 ];

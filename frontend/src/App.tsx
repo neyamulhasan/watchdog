@@ -10,6 +10,7 @@ import { IncidentsPage } from "@/pages/IncidentsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
 import { MonitorsPage } from "@/pages/MonitorsPage";
+import { NetworkIntelPage } from "@/pages/NetworkIntelPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 
 const queryClient = new QueryClient({
@@ -50,6 +51,7 @@ function AppRoutes() {
         <Route path="/incidents" element={<IncidentsPage />} />
         <Route path="/incidents/:incidentId" element={<IncidentDetailsPage />} />
         <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/network-intelligence" element={<NetworkIntelPage />} />
         <Route path="/alerts" element={<AlertsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>

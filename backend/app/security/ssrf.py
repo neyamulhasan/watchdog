@@ -53,6 +53,22 @@ def is_ip_blocked(raw_ip: str) -> bool:
     return any(addr in network for network in BLOCKED_NETWORKS)
 
 
+def resolve_dns_records(hostname: str) -> dict[str, list[str]]:
+    """Resolve A, AAAA, and CNAME records for Network Intelligence diagnostics."""
+    records: dict[str, list[str]] = {"a": [], "aaaa": [], "cname": []}
+    resolver = dns.resolver.Resolver()
+    resolver.lifetime = 3.0
+    for rtype, key in (("A", "a"), ("AAAA", "aaaa"), ("CNAME", "cname")):
+        try:
+            answers = resolver.resolve(hostname, rtype)
+            records[key] = [record.to_text().rstrip(".") for record in answers]
+        except dns.resolver.NoAnswer, dns.resolver.NXDOMAIN, dns.exception.Timeout:
+            continue
+        except dns.exception.DNSException:
+            continue
+    return records
+
+
 def resolve_host_ips(hostname: str) -> list[str]:
     """Resolve A and AAAA records for a hostname using dnspython."""
     resolved: list[str] = []

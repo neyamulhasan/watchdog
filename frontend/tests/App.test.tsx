@@ -9,6 +9,7 @@ import { AnalyticsPage } from "@/pages/AnalyticsPage";
 import { IncidentDetailsPage } from "@/pages/IncidentDetailsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
+import { NetworkIntelPage } from "@/pages/NetworkIntelPage";
 
 vi.mock("@/lib/api", async () => {
   const actual = await vi.importActual<typeof import("@/lib/api")>("@/lib/api");
@@ -191,6 +192,39 @@ vi.mock("@/lib/api", async () => {
         total: 1,
       }),
     },
+    networkIntelApi: {
+      ...actual.networkIntelApi,
+      get: vi.fn().mockResolvedValue({
+        monitor_id: "mon-1",
+        monitor_name: "API Gateway",
+        url: "https://api.example.com/health",
+        checked_at: "2026-12-19T09:59:00Z",
+        http_status_code: 200,
+        resolved_ip: "93.184.216.34",
+        dns_records: { a: ["93.184.216.34"], aaaa: [], cname: [] },
+        tls_valid: true,
+        tls_issuer: "CN=Example CA",
+        tls_expires_at: "2027-03-01T00:00:00Z",
+        tls_days_remaining: 72,
+        redirect_count: 0,
+        redirect_chain: [],
+        timing: {
+          dns_time_ms: 4.1,
+          connect_time_ms: 11.2,
+          tls_time_ms: 15.8,
+          ttfb_ms: 33.4,
+          total_time_ms: 42.0,
+        },
+        findings: [
+          {
+            code: "HEALTHY_CONNECTION",
+            severity: "info",
+            title: "Healthy network & TLS profile",
+            detail: "DNS, TCP, TLS, and HTTP response metrics are within healthy thresholds.",
+          },
+        ],
+      }),
+    },
   };
 });
 
@@ -279,5 +313,17 @@ describe("AnalyticsPage & AlertsPage", () => {
     );
     expect(await screen.findByText("API Gateway is DOWN")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /add rule/i })).toBeInTheDocument();
+  });
+
+  it("renders DNS, TLS, and diagnostic findings on NetworkIntelPage", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <NetworkIntelPage />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("Healthy network & TLS profile")).toBeInTheDocument();
+    expect(await screen.findByText("93.184.216.34")).toBeInTheDocument();
+    expect(screen.getByText("72d")).toBeInTheDocument();
   });
 });

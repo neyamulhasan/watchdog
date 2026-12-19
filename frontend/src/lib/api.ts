@@ -13,6 +13,7 @@ import type {
   MonitorAnalytics,
   MonitorCheck,
   MonitorCreateInput,
+  NetworkIntelligence,
   NotificationItem,
   OverviewAnalytics,
   PaginatedResponse,
@@ -248,6 +249,14 @@ export const alertsApi = {
   listNotifications: () => apiRequest<PaginatedResponse<NotificationItem>>("/alerts/notifications"),
   acknowledgeNotification: (id: string) =>
     apiRequest<NotificationItem>(`/alerts/notifications/${id}/acknowledge`, {
+      method: "POST",
+    }),
+};
+
+export const networkIntelApi = {
+  get: (monitorId: string) => apiRequest<NetworkIntelligence>(`/network-intelligence/${monitorId}`),
+  inspect: (monitorId: string) =>
+    apiRequest<NetworkIntelligence>(`/network-intelligence/${monitorId}/inspect`, {
       method: "POST",
     }),
 };
