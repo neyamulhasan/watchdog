@@ -1,0 +1,169 @@
+import type {
+  APIErrorPayload,
+  APIKeyCreated,
+  APIKeyItem,
+  Monitor,
+  MonitorCreateInput,
+  PaginatedResponse,
+  TokenResponse,
+  UserSummary,
+} from "@/types/api";
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "http://localhost:8000/api/v1";
+
+export class ApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+
+  constructor(status: number, payload: APIErrorPayload) {
+    super(payload.message);
+    this.status = status;
+    this.code = payload.code;
+  }
+}
+
+let inMemoryToken: string | null = null;
+
+export function setAccessToken(token: string | null): void {
+  inMemoryToken = token;
+}
+
+export function getAccessToken(): string | null {
+  return inMemoryToken;
+}
+
+async function parseError(resp: Response): Promise<ApiError> {
+  try {
+    const body = (await resp.json()) as Partial<APIErrorPayload>;
+    return new ApiError(resp.status, {
+      code: body.code ?? "HTTP_ERROR",
+      message: body.message ?? resp.statusText,
+      details: body.details,
+    });
+  } catch {
+    return new ApiError(resp.status, {
+      code: "HTTP_ERROR",
+      message: resp.statusText || "Request failed",
+    });
+  }
+}
+
+async function refreshAccessToken(): Promise<string | null> {
+  const resp = await fetch(`${API_BASE_URL}/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!resp.ok) {
+    inMemoryToken = null;
+    return null;
+  }
+  const data = (await resp.json()) as { access_token: string };
+  inMemoryToken = data.access_token;
+  return data.access_token;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit = {},
+  retryOnUnauthorized = true,
+): Promise<T> {
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+  if (inMemoryToken) {
+    headers.set("Authorization", `Bearer ${inMemoryToken}`);
+  }
+
+  const resp = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+    credentials: "include",
+  });
+
+  if (resp.status === 401 && retryOnUnauthorized && !path.startsWith("/auth/")) {
+    const refreshed = await refreshAccessToken();
+    if (refreshed) {
+      return apiRequest<T>(path, options, false);
+    }
+  }
+
+  if (!resp.ok) {
+    throw await parseError(resp);
+  }
+
+  if (resp.status === 204) {
+    return undefined as T;
+  }
+  return (await resp.json()) as T;
+}
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    apiRequest<TokenResponse>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    }),
+  register: (email: string, full_name: string, password: string) =>
+    apiRequest<TokenResponse>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ email, full_name, password }),
+    }),
+  demoLogin: () =>
+    apiRequest<TokenResponse>("/auth/demo", {
+      method: "POST",
+    }),
+  logout: () =>
+    apiRequest<void>("/auth/logout", {
+      method: "POST",
+    }),
+  me: () => apiRequest<UserSummary>("/users/me"),
+  updateMe: (full_name: string) =>
+    apiRequest<UserSummary>("/users/me", {
+      method: "PATCH",
+      body: JSON.stringify({ full_name }),
+    }),
+  listApiKeys: () => apiRequest<APIKeyItem[]>("/users/me/api-keys"),
+  createApiKey: (name: string, scopes: string[]) =>
+    apiRequest<APIKeyCreated>("/users/me/api-keys", {
+      method: "POST",
+      body: JSON.stringify({ name, scopes }),
+    }),
+  revokeApiKey: (id: string) =>
+    apiRequest<void>(`/users/me/api-keys/${id}`, {
+      method: "DELETE",
+    }),
+};
+
+export const monitorsApi = {
+  list: (params?: { search?: string; status?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.search) query.set("search", params.search);
+    if (params?.status) query.set("status", params.status);
+    const qs = query.toString();
+    return apiRequest<PaginatedResponse<Monitor>>(`/monitors${qs ? `?${qs}` : ""}`);
+  },
+  create: (input: MonitorCreateInput) =>
+    apiRequest<Monitor>("/monitors", {
+      method: "POST",
+      body: JSON.stringify(input),
+    }),
+  update: (id: string, input: Partial<MonitorCreateInput>) =>
+    apiRequest<Monitor>(`/monitors/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(input),
+    }),
+  remove: (id: string) =>
+    apiRequest<void>(`/monitors/${id}`, {
+      method: "DELETE",
+    }),
+  pause: (id: string) =>
+    apiRequest<Monitor>(`/monitors/${id}/pause`, {
+      method: "POST",
+    }),
+  resume: (id: string) =>
+    apiRequest<Monitor>(`/monitors/${id}/resume`, {
+      method: "POST",
+    }),
+};
