@@ -70,7 +70,12 @@ export function DashboardPage() {
             >
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="font-medium text-zinc-100">{monitor.name}</span>
+                  <Link
+                    to={`/monitors/${monitor.id}`}
+                    className="font-medium text-zinc-100 hover:text-teal-300 hover:underline"
+                  >
+                    {monitor.name}
+                  </Link>
                   {monitor.is_simulated && (
                     <span className="rounded border border-sky-500/30 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-300">
                       SIMULATED

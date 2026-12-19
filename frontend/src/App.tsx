@@ -4,6 +4,7 @@ import { Layout } from "@/components/Layout";
 import { AuthProvider, useAuth } from "@/lib/auth";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
 import { MonitorsPage } from "@/pages/MonitorsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 
@@ -41,6 +42,7 @@ function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/monitors" element={<MonitorsPage />} />
+        <Route path="/monitors/:monitorId" element={<MonitorDetailsPage />} />
         <Route path="/settings" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

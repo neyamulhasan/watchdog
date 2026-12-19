@@ -3,9 +3,11 @@ import type {
   APIKeyCreated,
   APIKeyItem,
   Monitor,
+  MonitorCheck,
   MonitorCreateInput,
   PaginatedResponse,
   TokenResponse,
+  TriggerCheckResponse,
   UserSummary,
 } from "@/types/api";
 
@@ -166,4 +168,11 @@ export const monitorsApi = {
     apiRequest<Monitor>(`/monitors/${id}/resume`, {
       method: "POST",
     }),
+  get: (id: string) => apiRequest<Monitor>(`/monitors/${id}`),
+  trigger: (id: string) =>
+    apiRequest<TriggerCheckResponse>(`/monitors/${id}/trigger`, {
+      method: "POST",
+    }),
+  checks: (id: string, limit = 25) =>
+    apiRequest<PaginatedResponse<MonitorCheck>>(`/monitors/${id}/checks?limit=${limit}`),
 };
