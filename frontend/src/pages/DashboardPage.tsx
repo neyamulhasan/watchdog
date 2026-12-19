@@ -1,15 +1,20 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { StatusBadge } from "@/components/StatusBadge";
-import { monitorsApi } from "@/lib/api";
+import { incidentsApi, monitorsApi } from "@/lib/api";
 
 export function DashboardPage() {
   const { data, isLoading, error } = useQuery({
     queryKey: ["monitors"],
     queryFn: () => monitorsApi.list(),
   });
+  const { data: incidentsData } = useQuery({
+    queryKey: ["incidents", "recent"],
+    queryFn: () => incidentsApi.list({ limit: 5 }),
+  });
 
   const monitors = data?.items ?? [];
+  const recentIncidents = incidentsData?.items ?? [];
   const operational = monitors.filter((m) => m.current_status === "operational").length;
   const degraded = monitors.filter((m) => m.current_status === "degraded").length;
   const down = monitors.filter((m) => m.current_status === "down").length;
@@ -90,6 +95,38 @@ export function DashboardPage() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="rounded-lg border border-[#1e242d] bg-[#12161c] p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-300">
+            Recent Incidents
+          </h2>
+          <Link to="/incidents" className="text-xs text-teal-400 hover:underline">
+            View all
+          </Link>
+        </div>
+
+        {recentIncidents.length === 0 ? (
+          <p className="text-sm text-zinc-400">No incidents recorded.</p>
+        ) : (
+          <div className="divide-y divide-[#1e242d]">
+            {recentIncidents.map((inc) => (
+              <div key={inc.id} className="flex items-center justify-between py-2.5 text-sm">
+                <div>
+                  <Link
+                    to={`/incidents/${inc.id}`}
+                    className="font-medium text-zinc-100 hover:text-teal-300 hover:underline"
+                  >
+                    {inc.title}
+                  </Link>
+                  <p className="text-xs text-zinc-400">{inc.failure_summary}</p>
+                </div>
+                <span className="text-xs uppercase text-zinc-400">{inc.status}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

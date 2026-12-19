@@ -2,6 +2,9 @@ import type {
   APIErrorPayload,
   APIKeyCreated,
   APIKeyItem,
+  Incident,
+  IncidentDetail,
+  IncidentEvent,
   Monitor,
   MonitorCheck,
   MonitorCreateInput,
@@ -175,4 +178,30 @@ export const monitorsApi = {
     }),
   checks: (id: string, limit = 25) =>
     apiRequest<PaginatedResponse<MonitorCheck>>(`/monitors/${id}/checks?limit=${limit}`),
+};
+
+export const incidentsApi = {
+  list: (params?: { status?: string; limit?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.status) query.set("status", params.status);
+    if (params?.limit) query.set("limit", String(params.limit));
+    const qs = query.toString();
+    return apiRequest<PaginatedResponse<Incident>>(`/incidents${qs ? `?${qs}` : ""}`);
+  },
+  get: (id: string) => apiRequest<IncidentDetail>(`/incidents/${id}`),
+  acknowledge: (id: string, note?: string) =>
+    apiRequest<IncidentDetail>(`/incidents/${id}/acknowledge`, {
+      method: "POST",
+      body: note ? JSON.stringify({ note }) : undefined,
+    }),
+  addNote: (id: string, message: string) =>
+    apiRequest<IncidentEvent>(`/incidents/${id}/notes`, {
+      method: "POST",
+      body: JSON.stringify({ message }),
+    }),
+  resolve: (id: string, note?: string) =>
+    apiRequest<IncidentDetail>(`/incidents/${id}/resolve`, {
+      method: "POST",
+      body: note ? JSON.stringify({ note }) : undefined,
+    }),
 };

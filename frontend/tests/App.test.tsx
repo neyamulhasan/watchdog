@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { StatusBadge } from "@/components/StatusBadge";
 import { AuthProvider } from "@/lib/auth";
+import { IncidentDetailsPage } from "@/pages/IncidentDetailsPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MonitorDetailsPage } from "@/pages/MonitorDetailsPage";
 
@@ -75,6 +76,37 @@ vi.mock("@/lib/api", async () => {
         total: 1,
       }),
     },
+    incidentsApi: {
+      ...actual.incidentsApi,
+      get: vi.fn().mockResolvedValue({
+        id: "inc-1",
+        monitor_id: "mon-1",
+        monitor_name: "API Gateway",
+        status: "open",
+        severity: "critical",
+        title: "API Gateway is down",
+        failure_summary: "Expected HTTP 200, got 503",
+        started_at: "2026-12-19T09:55:00Z",
+        acknowledged_at: null,
+        acknowledged_by: null,
+        resolved_at: null,
+        downtime_seconds: null,
+        is_simulated: false,
+        created_at: "2026-12-19T09:55:00Z",
+        updated_at: "2026-12-19T09:55:00Z",
+        events: [
+          {
+            id: "ev-1",
+            incident_id: "inc-1",
+            event_type: "confirmed",
+            actor_user_id: null,
+            message: "Failure confirmed after 3 consecutive failed checks",
+            extra_metadata: null,
+            created_at: "2026-12-19T09:55:00Z",
+          },
+        ],
+      }),
+    },
   };
 });
 
@@ -119,5 +151,25 @@ describe("MonitorDetailsPage", () => {
     expect(await screen.findByText("15.8 ms")).toBeInTheDocument();
     expect((await screen.findAllByText("42 ms")).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByRole("button", { name: /run check now/i })).toBeInTheDocument();
+  });
+});
+
+describe("IncidentDetailsPage", () => {
+  it("renders incident timeline and acknowledge action", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={qc}>
+        <MemoryRouter initialEntries={["/incidents/inc-1"]}>
+          <Routes>
+            <Route path="/incidents/:incidentId" element={<IncidentDetailsPage />} />
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText("API Gateway is down")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Failure confirmed after 3 consecutive failed checks"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /acknowledge/i })).toBeInTheDocument();
   });
 });

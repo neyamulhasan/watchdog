@@ -22,6 +22,7 @@ from app.models.monitor_check import MonitorCheck
 from app.repositories.check_repo import CheckRepository
 from app.security.crypto import SENSITIVE_HEADER_NAMES, decrypt_headers
 from app.security.ssrf import resolve_host_ips, validate_public_url
+from app.services.incident_service import IncidentService
 
 REDIRECT_STATUS_CODES = frozenset({301, 302, 303, 307, 308})
 SIMULATED_SCENARIOS: dict[str, tuple[str, int | None, float, str | None, str | None]] = {
@@ -337,6 +338,7 @@ class ProbeService:
         )
         await self._checks.create(check)
         self._apply_monitor_state(monitor, status_val, checked_at)
+        await IncidentService(self._session).process_check_outcome(monitor, check)
         return check
 
     async def execute_probe(
@@ -500,4 +502,5 @@ class ProbeService:
         )
         await self._checks.create(check)
         self._apply_monitor_state(monitor, check_status, checked_at)
+        await IncidentService(self._session).process_check_outcome(monitor, check)
         return check
